@@ -1,0 +1,17 @@
+
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Mac
+.DS_Store
+
+# Secrets
+.env
+
+# Dataset (if not redistributable)
+dataset/
