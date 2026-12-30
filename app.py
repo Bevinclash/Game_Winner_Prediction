@@ -22,40 +22,54 @@ def load_model():
     return joblib.load("models/pubg_winner_model.pkl")
 
 
-# TEMPORARY MODEL FILE DIAGNOSTIC
-import os
-
-model_path = "models/pubg_winner_model.pkl"
-
-st.write("Model file exists:", os.path.exists(model_path))
-
-if os.path.exists(model_path):
-    st.write(
-        "Model file size:",
-        os.path.getsize(model_path),
-        "bytes"
-    )
-
-    with open(model_path, "rb") as f:
-        st.write("Model file header:", f.read(100))
-
-# Temporarily disable model loading
-# model_bundle = load_model()
 
 import os
+import urllib.request
+import joblib
+import streamlit as st
 
-model_path = "models/pubg_winner_model.pkl"
+MODEL_URL = (
+    "https://github.com/Bevinclash/Game_Winner_Prediction/"
+    "releases/download/v1.0.0/pubg_winner_model.pkl"
+)
 
-st.write("Model file exists:", os.path.exists(model_path))
+MODEL_PATH = "models/pubg_winner_model.pkl"
 
-if os.path.exists(model_path):
-    st.write("Model file size:", os.path.getsize(model_path), "bytes")
 
-    with open(model_path, "rb") as f:
-        st.write("Model file header:", f.read(100))
+@st.cache_resource
+def load_model():
 
-model = model_bundle['model']
-metrics = model_bundle['metrics']
+    os.makedirs("models", exist_ok=True)
+
+    # Download actual model if missing or if Git LFS pointer exists
+    needs_download = not os.path.exists(MODEL_PATH)
+
+    if not needs_download:
+        with open(MODEL_PATH, "rb") as f:
+            header = f.read(100)
+
+        if header.startswith(b"version https://git-lfs"):
+            needs_download = True
+
+    if needs_download:
+        try:
+            urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
+        except Exception as e:
+            st.error(f"Model download failed: {e}")
+            st.stop()
+
+    # Verify downloaded file
+    if os.path.getsize(MODEL_PATH) < 1_000_000:
+        st.error("Downloaded model file is too small. Check GitHub Release.")
+        st.stop()
+
+    return joblib.load(MODEL_PATH)
+
+
+model_bundle = load_model()
+model = model_bundle["model"]
+metrics = model_bundle["metrics"]
+
 
 # ==========================================
 # 3. SIDEBAR
