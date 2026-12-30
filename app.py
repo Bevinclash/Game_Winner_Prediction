@@ -21,7 +21,26 @@ st.set_page_config(
 def load_model():
     return joblib.load("models/pubg_winner_model.pkl")
 
-model_bundle = load_model()
+
+# TEMPORARY MODEL FILE DIAGNOSTIC
+import os
+
+model_path = "models/pubg_winner_model.pkl"
+
+st.write("Model file exists:", os.path.exists(model_path))
+
+if os.path.exists(model_path):
+    st.write(
+        "Model file size:",
+        os.path.getsize(model_path),
+        "bytes"
+    )
+
+    with open(model_path, "rb") as f:
+        st.write("Model file header:", f.read(100))
+
+# Temporarily disable model loading
+# model_bundle = load_model()
 
 import os
 
