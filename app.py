@@ -23,6 +23,18 @@ def load_model():
 
 model_bundle = load_model()
 
+import os
+
+model_path = "models/pubg_winner_model.pkl"
+
+st.write("Model file exists:", os.path.exists(model_path))
+
+if os.path.exists(model_path):
+    st.write("Model file size:", os.path.getsize(model_path), "bytes")
+
+    with open(model_path, "rb") as f:
+        st.write("Model file header:", f.read(100))
+
 model = model_bundle['model']
 metrics = model_bundle['metrics']
 
